@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block header %}Dispatch Tracking & Delivery Lifecycle{% endblock %}
+{% block content %}
+<div class="bg-white p-8 rounded-xl border border-gray-200 shadow-sm mb-8 text-center">
+    <h3 class="text-lg font-bold text-gray-900 mb-6">Fulfillment Lifecycle</h3>
+    <div class="flex items-center justify-center space-x-2 text-sm font-medium text-gray-500">
+        <span class="text-blue-600 font-bold bg-blue-50 px-3 py-1 rounded">Order Created</span>
+        <span>→</span>
+        <span class="text-blue-600 font-bold bg-blue-50 px-3 py-1 rounded">Priority Set</span>
+        <span>→</span>
+        <span class="text-blue-600 font-bold bg-blue-50 px-3 py-1 rounded">Allocated</span>
+        <span>→</span>
+        <span class="text-blue-600 font-bold bg-blue-50 px-3 py-1 rounded">Picked & Packed</span>
+        <span>→</span>
+        <span class="text-blue-600 font-bold bg-blue-50 px-3 py-1 rounded">Quality</span>
+        <span>→</span>
+        <span class="text-gray-900 font-bold bg-gray-100 border border-gray-300 px-3 py-1 rounded">Dispatch</span>
+    </div>
+</div>
+
+<div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+    <table class="w-full text-left border-collapse">
+        <thead>
+            <tr class="bg-gray-50 border-b border-gray-200">
+                <th class="p-4 font-semibold text-gray-600 text-sm">Order ID</th>
+                <th class="p-4 font-semibold text-gray-600 text-sm">Destination</th>
+                <th class="p-4 font-semibold text-gray-600 text-sm">Dispatch Time</th>
+                <th class="p-4 font-semibold text-gray-600 text-sm">Status</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+            {% for d in dispatches %}
+            <tr class="hover:bg-gray-50">
+                <td class="p-4 text-sm font-bold text-gray-900">{{ d.order_id }}</td>
+                <td class="p-4 text-sm text-gray-700">{{ d.destination }}</td>
+                <td class="p-4 text-sm text-gray-700">{{ d.dispatch_time }}</td>
+                <td class="p-4 text-sm">
+                    {% if d.status == 'Delivered' %}
+                        <span class="px-2 py-1 bg-green-100 text-green-800 rounded text-xs font-bold">Delivered</span>
+                    {% elif d.status == 'In Transit' %}
+                        <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs font-bold">In Transit</span>
+                    {% else %}
+                        <span class="px-2 py-1 bg-red-100 text-red-800 rounded text-xs font-bold">Delayed</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

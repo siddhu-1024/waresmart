@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block header %}Quality Assurance Exceptions{% endblock %}
+{% block content %}
+<p class="text-gray-600 mb-6 text-sm">When an item fails a quality check, WareSmart automatically creates an exception and attempts to draft a replacement from available inventory before dispatch.</p>
+
+<div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+    <table class="w-full text-left border-collapse">
+        <thead>
+            <tr class="bg-gray-50 border-b border-gray-200">
+                <th class="p-4 font-semibold text-gray-600 text-sm">Order ID</th>
+                <th class="p-4 font-semibold text-gray-600 text-sm">Product Checked</th>
+                <th class="p-4 font-semibold text-gray-600 text-sm">Inspector</th>
+                <th class="p-4 font-semibold text-gray-600 text-sm">Status</th>
+                <th class="p-4 font-semibold text-gray-600 text-sm">System Action</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+            {% for check in checks %}
+            <tr class="hover:bg-gray-50">
+                <td class="p-4 text-sm font-bold text-gray-900">{{ check.order_id }}</td>
+                <td class="p-4 text-sm text-gray-700">{{ check.product }}</td>
+                <td class="p-4 text-sm text-gray-500">{{ check.inspector }}</td>
+                <td class="p-4 text-sm">
+                    {% if check.status == 'Passed' %}
+                        <span class="px-2 py-1 bg-green-100 text-green-800 rounded text-xs font-bold">Passed</span>
+                    {% elif check.status == 'Failed' %}
+                        <span class="px-2 py-1 bg-red-100 text-red-800 rounded text-xs font-bold">Failed / Damaged</span>
+                    {% else %}
+                        <span class="px-2 py-1 bg-gray-100 text-gray-800 rounded text-xs font-bold">Pending</span>
+                    {% endif %}
+                </td>
+                <td class="p-4 text-sm">
+                    {% if check.status == 'Failed' %}
+                        <span class="text-red-600 font-bold text-xs uppercase">Exception Raised</span>
+                    {% else %}
+                        <span class="text-gray-400">-</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

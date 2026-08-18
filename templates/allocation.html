@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% block header %}Smart Inventory Allocation Engine{% endblock %}
+{% block content %}
+<div class="max-w-4xl mx-auto relative">
+    
+    <!-- ============================= -->
+    <!-- SUCCESS MESSAGE (Hidden by default) -->
+    <!-- ============================= -->
+    <div id="allocationSuccess" class="hidden fixed top-6 right-6 bg-green-600 text-white px-6 py-4 rounded-xl shadow-2xl z-[60] items-center border border-green-500 transition-all duration-300">
+        <svg class="w-6 h-6 mr-3 text-white inline-block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+        </svg>
+        <div class="inline-block align-middle">
+            <div class="font-bold text-md">AI Allocation Approved</div>
+            <div class="text-sm mt-0.5 text-green-100">7 units successfully allocated to ORD2048.</div>
+        </div>
+    </div>
+
+    <!-- Page Header -->
+    <div class="mb-6 pb-4 border-b border-gray-200">
+        <h3 class="text-xl font-bold text-gray-900">Conflict Detected: SKU1001 (Noise-Canceling Headphones)</h3>
+        <p class="text-sm text-gray-500 mt-1">Multiple orders requesting same low-stock SKU.</p>
+    </div>
+    
+    <!-- Conflict Cards -->
+    <div class="grid grid-cols-2 gap-6 mb-8">
+        <div class="bg-white p-6 rounded-xl border border-red-200 shadow-sm relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-1 h-full bg-red-500"></div>
+            <div class="flex justify-between items-start">
+                <h4 class="font-bold text-gray-900 text-lg">Order A: ORD2048</h4>
+                <span class="px-2 py-1 bg-red-100 text-red-800 rounded text-xs font-bold">CRITICAL</span>
+            </div>
+            <div class="mt-4 space-y-2">
+                <p class="text-sm"><span class="text-gray-500 w-24 inline-block">Required:</span> <span class="font-bold text-gray-900">10 units</span></p>
+                <p class="text-sm"><span class="text-gray-500 w-24 inline-block">SLA:</span> <span class="font-medium text-gray-900">Same-Day Dispatch</span></p>
+            </div>
+        </div>
+        <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-1 h-full bg-gray-400"></div>
+            <div class="flex justify-between items-start">
+                <h4 class="font-bold text-gray-900 text-lg">Order B: ORD2049</h4>
+                <span class="px-2 py-1 bg-gray-100 text-gray-800 rounded text-xs font-bold">NORMAL</span>
+            </div>
+            <div class="mt-4 space-y-2">
+                <p class="text-sm"><span class="text-gray-500 w-24 inline-block">Required:</span> <span class="font-bold text-gray-900">5 units</span></p>
+                <p class="text-sm"><span class="text-gray-500 w-24 inline-block">SLA:</span> <span class="font-medium text-gray-900">4-Day Standard</span></p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- AI Decision Box -->
+    <div class="bg-blue-50 border border-blue-200 rounded-xl p-8 shadow-sm transition-all duration-500" id="decisionBox">
+        <h4 class="text-blue-900 font-bold text-xl mb-2 flex items-center" id="decisionTitle">
+            <svg class="w-6 h-6 mr-2 text-blue-600" id="decisionIcon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+            System Decision
+        </h4>
+        <div class="flex items-center my-4">
+            <span class="text-sm text-gray-500 font-semibold uppercase mr-4">Available Inventory:</span>
+            <span class="text-xl font-bold text-gray-900">7 units</span>
+        </div>
+        
+        <div class="bg-white p-5 rounded-lg border border-blue-100 mt-2 space-y-3">
+            <p class="text-gray-800"><span class="font-bold text-blue-700 uppercase text-xs tracking-wider block mb-1">Recommendation</span> 
+                Allocate all 7 available units to Order A (ORD2048) immediately. Withhold allocation for Order B (ORD2049).
+            </p>
+            <p class="text-gray-800"><span class="font-bold text-gray-500 uppercase text-xs tracking-wider block mb-1">Reasoning</span> 
+                Order A has a CRITICAL business priority and misses SLA today. Order B has flexible delivery bounds until end of week.
+            </p>
+        </div>
+        
+        <!-- Buttons with Actions attached -->
+        <div class="mt-6 flex space-x-4">
+            <button id="approveBtn" onclick="processAllocation()" class="bg-blue-600 text-white px-6 py-3 rounded-lg text-sm font-bold shadow hover:bg-blue-700 transition flex items-center">
+                Approve & Allocate
+            </button>
+            <button id="reviewBtn" class="bg-white text-gray-700 border border-gray-300 px-6 py-3 rounded-lg text-sm font-bold shadow-sm hover:bg-gray-50 transition">
+                Review Manually
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ============================= -->
+<!-- JAVASCRIPT FOR ALLOCATION ACTION -->
+<!-- ============================= -->
+<script>
+function processAllocation() {
+    const btn = document.getElementById("approveBtn");
+    const reviewBtn = document.getElementById("reviewBtn");
+    const decisionBox = document.getElementById("decisionBox");
+    const successMsg = document.getElementById("allocationSuccess");
+    const decisionTitle = document.getElementById("decisionTitle");
+    const decisionIcon = document.getElementById("decisionIcon");
+
+    // 1. Show processing state
+    btn.disabled = true;
+    reviewBtn.disabled = true;
+    
+    // Add spinner to button
+    btn.innerHTML = `
+        <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+        </svg> Processing AI Decision...
+    `;
+    btn.classList.add("opacity-80", "cursor-not-allowed");
+    reviewBtn.classList.add("opacity-50");
+
+    // 2. Simulate API call (Wait for 1.5 seconds)
+    setTimeout(() => {
+        // Change Decision Box to Green
+        decisionBox.classList.remove("bg-blue-50", "border-blue-200");
+        decisionBox.classList.add("bg-green-50", "border-green-200");
+        
+        decisionTitle.classList.remove("text-blue-900");
+        decisionTitle.classList.add("text-green-900");
+        decisionTitle.innerHTML = "Allocation Confirmed ✓";
+
+        // Update Button to Success State
+        btn.innerHTML = "Allocated Successfully ✓";
+        btn.classList.remove("bg-blue-600", "hover:bg-blue-700");
+        btn.classList.add("bg-green-600");
+
+        // Show Success Toast Notification on Top Right
+        successMsg.classList.remove("hidden");
+        successMsg.classList.add("flex");
+
+        // Hide the toast after 4 seconds
+        setTimeout(() => {
+            successMsg.classList.add("hidden");
+            successMsg.classList.remove("flex");
+        }, 4000);
+
+    }, 1500); // 1.5 seconds delay
+}
+</script>
+{% endblock %}

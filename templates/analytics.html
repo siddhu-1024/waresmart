@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block header %}Operational Analytics{% endblock %}
+{% block content %}
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+    <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+        <h3 class="font-bold text-gray-900 mb-4">Orders Fulfillment Volume</h3>
+        <canvas id="ordersChart" height="200"></canvas>
+    </div>
+    <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+        <h3 class="font-bold text-gray-900 mb-4">Workload Distribution</h3>
+        <canvas id="workloadChart" height="200"></canvas>
+    </div>
+</div>
+
+<div class="bg-blue-50 border border-blue-200 p-6 rounded-xl shadow-sm">
+    <h3 class="text-blue-900 font-bold text-lg mb-2 flex items-center">
+        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+        AI Optimization Insight: Top Bottleneck
+    </h3>
+    <p class="text-blue-800 font-medium mb-1">Current major bottleneck is <span class="font-bold">Packing Operations (82% overall workload constraint)</span>.</p>
+    <p class="text-sm text-blue-700">Recommendation: Shift 2 operators from Picking to Packing during the 2PM - 5PM peak hours to increase daily throughput by 14%.</p>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Orders Chart
+        const ctx1 = document.getElementById('ordersChart').getContext('2d');
+        new Chart(ctx1, {
+            type: 'line',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+                datasets: [{ label: 'Orders Dispatched', data: [120, 150, 180, 142, 210, 190], borderColor: '#3b82f6', tension: 0.3, fill: true, backgroundColor: 'rgba(59, 130, 246, 0.1)' }]
+            },
+            options: { responsive: true }
+        });
+
+        // Workload Chart
+        const ctx2 = document.getElementById('workloadChart').getContext('2d');
+        new Chart(ctx2, {
+            type: 'doughnut',
+            data: {
+                labels: ['Picking', 'Packing', 'Quality', 'Dispatch'],
+                datasets: [{ data: [25, 55, 10, 10], backgroundColor: ['#10b981', '#f59e0b', '#ef4444', '#3b82f6'] }]
+            },
+            options: { responsive: true, cutout: '70%' }
+        });
+    });
+</script>
+{% endblock %}

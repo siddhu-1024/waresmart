@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block header %}Order Priority Management{% endblock %}
+{% block content %}
+<div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+    <table class="w-full text-left border-collapse">
+        <thead>
+            <tr class="bg-gray-50 border-b border-gray-200">
+                <th class="p-4 font-semibold text-gray-600 text-sm">Order ID</th>
+                <th class="p-4 font-semibold text-gray-600 text-sm">AI Priority Score</th>
+                <th class="p-4 font-semibold text-gray-600 text-sm">Expected Delivery</th>
+                <th class="p-4 font-semibold text-gray-600 text-sm">Status</th>
+                <th class="p-4 font-semibold text-gray-600 text-sm">Why this Priority?</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+            {% for order in orders %}
+            <tr class="hover:bg-gray-50 transition">
+                <td class="p-4 text-sm font-bold text-gray-900">{{ order.order_id }}</td>
+                <td class="p-4 text-sm">
+                    {% if order.priority == 'CRITICAL' %}
+                        <span class="px-2 py-1 bg-red-100 text-red-800 rounded text-xs font-bold">CRITICAL</span>
+                    {% elif order.priority == 'HIGH' %}
+                        <span class="px-2 py-1 bg-orange-100 text-orange-800 rounded text-xs font-bold">HIGH</span>
+                    {% elif order.priority == 'MEDIUM' %}
+                        <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs font-bold">MEDIUM</span>
+                    {% else %}
+                        <span class="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs font-bold">NORMAL</span>
+                    {% endif %}
+                </td>
+                <td class="p-4 text-sm text-gray-700">{{ order.expected_delivery }}</td>
+                <td class="p-4 text-sm text-gray-700 font-medium">{{ order.status }}</td>
+                <td class="p-4 text-xs text-gray-500 italic bg-gray-50 border-l border-gray-100">
+                    {% if order.priority == 'CRITICAL' %} VIP Account + Same Day Delivery SLA + Known Stock Risk. {% else %} Standard SLA rules applied based on checkout options. {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
